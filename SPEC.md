@@ -29,14 +29,14 @@ Verdict vocabulary: PASS, RED, STALE. Cause codes appear in the JSON `causes` li
 
 | Threat | Requirement |
 |---|---|
-| Silent corruption or partial write | R2, R3 |
-| Lost or unlisted files | R4, R5 |
-| Delta restore with no usable base | R6 |
-| Job claims more files than exist | R7 |
-| Clock skew or a doctored receipt | R8, R10 |
-| A job that backed up nothing and exited 0 | R9 |
-| A drill that damages the set or the host | R11 |
-| A manifest crafted to escape the scratch dir | R11, R12 |
+| Silent corruption or partial write | `R2, R3` |
+| Lost or unlisted files | `R4, R5` |
+| Delta restore with no usable base | `R6` |
+| Job claims more files than exist | `R7` |
+| Clock skew or a doctored receipt | `R8, R10` |
+| A job that backed up nothing and exited 0 | `R9` |
+| A drill that damages the set or the host | `R11` |
+| A manifest crafted to escape the scratch dir | `R11, R12` |
 
 ## Test and tooling map
 
@@ -65,3 +65,13 @@ Last line of `python3 -m pytest -q` against the stub:
 - A reviewer asks what happens when the manifest is forged, and the answer is only the mtime and age checks, which are a narrow defense. The limitations section says so up front.
 - A reviewer reads the mutant list and asks why a protection has no mutant. The missing, extra and manifest checks are always on and have no switch; every protection that has a switch has a mutant, and the cross check proves a switch only matters on its own case.
 - A reviewer runs it on a platform where file times behave differently and the future-mtime cases flake. The tests set times explicitly and pin the drill clock, so they do not read the wall clock.
+
+## Commands
+
+| step | command | what it proves |
+|---|---|---|
+| oracle | `python3 evaluate.py` | the evaluator output matches the README results |
+| tests | `make test` | the steps in the Makefile test target pass; it prints `need: pip install pytest` and exits 1 when pytest is missing |
+| mutants | `make mutants` | exit 1 if any mutant survives or if fewer than 3 are defined |
+| regen | `make regen` | nothing is generated, a cold clone stays clean |
+| check | `make check` | every tracked python file compiles and SPEC.md exists |

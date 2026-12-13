@@ -77,3 +77,5 @@ This is a mapping of one check to the headings above. It is not an audit, an att
 ## License
 
 MIT, see `LICENSE`.
+
+Requirements: Python 3, pytest
