@@ -9,7 +9,7 @@ A backup job that exits 0 tells you a copy was attempted. It does not tell you t
 ## Run it (60 seconds)
 
 ```
-python3 -m pip install pytest
+python3 -m pip install --require-hashes -r requirements-dev.txt
 python3 evaluate.py
 python3 mutants.py
 python3 -m pytest -q
