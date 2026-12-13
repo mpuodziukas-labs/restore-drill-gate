@@ -52,6 +52,17 @@ def test_R3_flipped_byte_is_red(tmp_path):
     assert v["causes"][0]["artifact"] == "full0.bin"
 
 
+def test_R3_longer_artifact_is_red(tmp_path):
+    set_dir, scratch, now = mf.make_case("good", tmp_path, 1)
+    p = pathlib.Path(set_dir) / "full0.bin"
+    st = p.stat()
+    p.write_bytes(p.read_bytes() + b"\x00")
+    os.utime(p, (st.st_atime, st.st_mtime))
+    v = drill(set_dir, scratch, now=now)
+    assert v["verdict"] == "RED" and codes(v) == ["BYTE_MISMATCH"]
+    assert v["causes"][0]["artifact"] == "full0.bin"
+
+
 def test_R4_missing_artifact_is_red(tmp_path):
     _, _, v = run("missing", tmp_path)
     assert v["verdict"] == "RED" and codes(v) == ["MISSING"]

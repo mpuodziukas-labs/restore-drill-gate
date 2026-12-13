@@ -10,7 +10,7 @@ Verdict vocabulary: PASS, RED, STALE. Cause codes appear in the JSON `causes` li
 
 - R1 Every artifact is copied into the scratch dir, read back, and its sha256 compared with the manifest. All match and nothing else is wrong: PASS.
 - R2 An artifact shorter than the manifest size with a different hash: RED, code TRUNCATED.
-- R3 An artifact of the right size with a changed byte: RED, code BYTE_MISMATCH.
+- R3 An artifact not shorter than its manifest size (same size or longer) whose sha256 differs: RED, code BYTE_MISMATCH.
 - R4 An artifact listed in the manifest but absent from the set: RED, code MISSING.
 - R5 A file in the set that the manifest does not list: RED, code EXTRA_ARTIFACT.
 - R6 A delta whose base is not in the manifest, whose recorded base hash differs from the base entry, whose base was not restored, or whose chain loops: RED, code CHAIN_BROKEN, and the detail names the link as `delta -> base`.
