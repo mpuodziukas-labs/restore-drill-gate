@@ -6,6 +6,14 @@ Shows: a backup set is read back into a scratch directory, every artifact is che
 
 A backup job that exits 0 tells you a copy was attempted. It does not tell you the copy can be read, that it is the same bytes, that the delta chain has its base, or that anything was copied at all. A team that trusts the exit code finds out on the day of the restore.
 
+## Quickstart
+
+```sh
+make test
+```
+
+`make selftest` runs the planted-bug check: each planted bug must make the tests fail.
+
 ## Run it (60 seconds)
 
 ```
