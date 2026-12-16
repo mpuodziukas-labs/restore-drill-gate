@@ -1,6 +1,6 @@
 # restore-drill-gate
 
-Shows: a backup set is read back into a scratch directory, every artifact is checked by sha256, a delta chain is walked from its base, and the number of files read must equal the number written. Run it in 60 seconds: `python3 evaluate.py`
+Shows: a backup set is read back into a scratch directory, every artifact is checked by sha256, a delta chain is walked from its base, and the number of files read must equal the number written. It fails closed on each way a restore breaks. Run it in 60 seconds: `python3 evaluate.py`
 
 ## Problem
 
