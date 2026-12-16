@@ -1,10 +1,32 @@
 # restore-drill-gate
 
-Shows: a backup set is read back into a scratch directory, every artifact is checked by sha256, a delta chain is walked from its base, and the number of files read must equal the number written. It fails closed on each way a restore breaks. Run it in 60 seconds: `python3 evaluate.py`
+Shows: a backup set is read back into a scratch directory. Every artifact is checked by sha256. A delta chain is walked from its base. The number of files read must equal the number written. It fails closed on each way a restore breaks. Run it in 60 seconds: `python3 evaluate.py`
+
+<!-- if-then:begin sha=b92b6e2f -->
+Fails a restore drill when a restored file does not match its manifest.
+
+| if | then | expect |
+|---|---|---|
+| you want to see a planted truncated backup turn the drill RED with exit 1 | run `bash scripts/planted-demo.sh` | exit 1, last lines below |
+
+```text
+ ],
+ "files_read": 6,
+ "files_written": 6,
+ "verdict": "RED"
+}
+```
+
+| caught | limit |
+|---|---|
+| verdict RED; cause TRUNCATED on full0.bin; read back size is short of the manifest size; files_read 6 and files_written 6 | Checks a directory only; a forger who rewrites the manifest and the files together passes the hash check. |
+
+Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
+<!-- if-then:end -->
 
 ## Problem
 
-A backup job that exits 0 tells you a copy was attempted. It does not tell you the copy can be read, that it is the same bytes, that the delta chain has its base, or that anything was copied at all. A team that trusts the exit code finds out on the day of the restore.
+A backup job that exits 0 tells you a copy was attempted. It does not tell you the copy can be read or that it is the same bytes. It does not tell you the delta chain has its base, or that anything was copied at all. A team that trusts the exit code finds out on the day of the restore.
 
 ## Quickstart
 
@@ -28,7 +50,7 @@ python3 drill.py <set-dir> <new-empty-scratch-dir>
 
 ## What a set looks like
 
-A set is a directory holding `manifest.json` and the artifact files it lists. The manifest records `created`, `written` (how many files the backup claims to have written) and, per artifact, `path`, `sha256`, `size`, and for a delta `base` and `base_sha256`. Specification: `SPEC.md`.
+A set is a directory holding `manifest.json` and the artifact files it lists. The manifest records `created` and `written` (how many files the backup claims to have written). Per artifact it records `path`, `sha256`, `size`, and for a delta `base` and `base_sha256`. Specification: `SPEC.md`.
 
 ## Results
 
@@ -49,11 +71,11 @@ A set is a directory holding `manifest.json` and the artifact files it lists. Th
 | traversal reported as UNSAFE_PATH | 10/10 |
 | scratch_inside reported as SCRATCH_UNSAFE | 10/10 |
 
-That table is the exact output of `python3 evaluate.py`. A test fails when this README and the program disagree. Each broken group holds one defect per set and passes only when the verdict is RED (STALE for the stale group) with exactly one cause, the expected one.
+That table is the exact output of `python3 evaluate.py`. A test fails when this README and the program disagree. Each broken group holds one defect per set. It passes only when the verdict is RED (STALE for the stale group) with exactly one cause, the expected one.
 
 ## Mutation check
 
-`python3 mutants.py` switches off each protection in turn (sha check, count check, chain check, mtime check, zero guard, scratch guard, stale check) against a set that only that protection catches, and asserts the verdict changes. A control run with a good set must not change. The last line it prints is `mutants killed 7/7`. The test suite (`python3 -m pytest -q`) reports 54 passed.
+`python3 mutants.py` switches off each protection in turn (sha check, count check, chain check, mtime check, zero guard, scratch guard, stale check) . Each time it uses a set that only that protection catches, and asserts the verdict changes. A control run with a good set must not change. The last line it prints is `mutants killed 7/7`. The test suite (`python3 -m pytest -q`) reports 54 passed.
 
 ## Design risks and failure modes
 
@@ -65,11 +87,11 @@ That table is the exact output of `python3 evaluate.py`. A test fails when this 
 - BorgBackup `borg check`: verifies repository and archive consistency, with an optional full data check.
 - Veeam SureBackup: boots backed-up virtual machines in an isolated lab to confirm they restore.
 
-What this adds: a small offline drill that restores a set into a scratch directory and returns PASS, RED or STALE with a named cause for each failure, including empty sets, broken delta chains and a count mismatch.
+What this adds: a small offline drill that restores a set into a scratch directory. It returns PASS, RED or STALE with a named cause for each failure, including empty sets, broken delta chains and a count mismatch.
 
 ## Failure modes
 
-Limits first: this checks a directory of synthetic files, not real storage, and a forger who rewrites the manifest and the files together passes the hash check.
+Limits first: this checks a directory of synthetic files, not real storage. A forger who rewrites the manifest and the files together passes the hash check.
 
 | How this breaks | How the repo notices | What it does not catch |
 |---|---|---|

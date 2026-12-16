@@ -1,0 +1,4 @@
+framework	control_id	gate	title
+NIST-800-53r5	CP-4	evaluate	Contingency Plan Testing
+NIST-800-53r5	SI-7	evaluate	Software, Firmware, and Information Integrity
+NIST-800-53r5	SA-11	test	Developer Testing and Evaluation
